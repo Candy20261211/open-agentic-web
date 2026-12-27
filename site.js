@@ -256,7 +256,7 @@ export class AssistantMount {
       };
     }
     if (action === "mark_returned") {
-      const check = App.page.checkMarkReturned(args.code, args.expectedRefundCents);
+      const check = App.page.checkMarkReturned(args.code, args.refundIfReturnedCents);
       if (!check.ok) {
         return { refusal: check.reason };
       }

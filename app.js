@@ -221,8 +221,11 @@ function buildHold({ code, name, email, pickupDate, daysByTool, status }) {
   };
 }
 
-// One hold already on the desk, so the look-up and the desk panel can be tried before a
-// visitor makes their own. It was picked up two days ago for two days, so it is due today.
+// Holds already on the desk, so the look-up, the desk panel and the desk actions can be
+// tried before a visitor makes their own. AS-4T9M was picked up two days ago for two
+// days, so it is due today. AS-7K2D is reserved for pickup today and not collected yet.
+const SAMPLE_HOLD_CODE = "AS-7K2D";
+
 function seedHolds() {
   const pickup = addDays(todayISO(), -2);
   const seed = buildHold({
@@ -235,6 +238,30 @@ function seedHolds() {
   });
   state.holds.set(seed.code, seed);
   available.set("step-ladder", available.get("step-ladder") - 1);
+  const waiting = buildHold({
+    code: SAMPLE_HOLD_CODE,
+    name: "Marco Reyes",
+    email: "marco.reyes@example.com",
+    pickupDate: todayISO(),
+    daysByTool: new Map([["circular-saw", 2]]),
+    status: "reserved",
+  });
+  state.holds.set(waiting.code, waiting);
+  available.set("circular-saw", available.get("circular-saw") - 1);
+}
+
+// The hold waiting at the desk, shown in getState so a reader knows which code and last
+// name can be looked up today. It is a sample left by the library, not the visitor's.
+function sampleHoldView() {
+  const hold = state.holds.get(SAMPLE_HOLD_CODE);
+  if (!hold) return null;
+  return {
+    code: hold.code,
+    lastName: hold.lastName,
+    status: hold.status,
+    pickupDate: hold.pickupDate,
+    note: "A sample hold waiting at the desk for pickup today, for trying the look-up and the desk actions. It is not the visitor's own hold.",
+  };
 }
 
 seedHolds();
@@ -349,6 +376,7 @@ function getState() {
     categories: [...CATEGORIES],
     basket: basketView(),
     latestHold: own ? holdSummaryView(own) : null,
+    sampleHold: sampleHoldView(),
   };
 }
 
@@ -477,7 +505,10 @@ function setPickupDateForPage(pickupDate) {
 // Irreversible operations
 
 function checkConfirmHold(input = {}) {
-  const name = String(input.name == null ? "" : input.name).trim().replace(/\s+/g, " ");
+  // The page's own form posts "name"; the agent action posts "visitorName", so a tool
+  // result's tool name can never be read as the visitor's name.
+  const given = input.visitorName == null ? input.name : input.visitorName;
+  const name = String(given == null ? "" : given).trim().replace(/\s+/g, " ");
   const email = String(input.email == null ? "" : input.email).trim();
   if (name.length < 2 || name.length > 80) {
     return refuse("name", "Enter the name for the hold, 2 to 80 characters.");

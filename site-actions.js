@@ -221,9 +221,9 @@ class SiteActions {
       inputSchema: {
         type: "object",
         additionalProperties: false,
-        required: ["name", "email", "pickupDate", "expectedVersion", "expectedTotalCents"],
+        required: ["visitorName", "email", "pickupDate", "expectedVersion", "expectedTotalCents"],
         properties: {
-          name: {
+          visitorName: {
             type: "string",
             minLength: 2,
             maxLength: 80,
@@ -257,7 +257,13 @@ class SiteActions {
   }
 
   static confirmHold(args) {
-    return App.page.confirmHold(args);
+    return App.page.confirmHold({
+      name: args.visitorName,
+      email: args.email,
+      pickupDate: args.pickupDate,
+      expectedVersion: args.expectedVersion,
+      expectedTotalCents: args.expectedTotalCents,
+    });
   }
 
   /** Mark a hold picked up at the desk (irreversible). */
@@ -291,12 +297,12 @@ class SiteActions {
   static markReturnedAction() {
     return {
       name: "mark_returned",
-      description: "Desk action: mark a picked-up hold as returned today, put its tools back on the shelf and refund the deposit, minus any late fee. Read the refund with website_look_up_hold first, then pass the refund in cents the visitor saw. The browser asks the visitor to confirm. The site refuses a refund amount that does not match today's. Returns the refunded hold.",
+      description: "Desk action: mark a picked-up hold as returned today, put its tools back on the shelf and refund the deposit, minus any late fee. Read the refund with website_look_up_hold first, then pass the refundIfReturnedCents the visitor saw. The browser asks the visitor to confirm. The site refuses a refund amount that does not match today's. Returns the refunded hold.",
       effect: "irreversible",
       inputSchema: {
         type: "object",
         additionalProperties: false,
-        required: ["code", "expectedRefundCents"],
+        required: ["code", "refundIfReturnedCents"],
         properties: {
           code: {
             type: "string",
@@ -304,7 +310,7 @@ class SiteActions {
             maxLength: 12,
             description: "The hold code, like AS-4T9M.",
           },
-          expectedRefundCents: {
+          refundIfReturnedCents: {
             type: "integer",
             minimum: 0,
             description: "The refundIfReturnedCents from website_look_up_hold in this turn.",
@@ -316,7 +322,7 @@ class SiteActions {
   }
 
   static markReturned(args) {
-    return App.page.markReturned(args.code, args.expectedRefundCents);
+    return App.page.markReturned(args.code, args.refundIfReturnedCents);
   }
 }
 
