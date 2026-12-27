@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alder Street Tool Library — borrow the tool, fix the thing</title>
+  <meta name="description" content="A neighborhood tool library: borrow drills, ladders, saws and sewing machines for a few days, pay a small fee, get your deposit back when you return them.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap masthead-row">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="30" height="30"><path d="M6 12l10-6 10 6v10l-10 6-10-6z" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16 6v22M6 12l10 6 10-6" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>
+        </span>
+        <span class="brand-name">Alder Street Tool Library</span>
+      </div>
+      <p class="masthead-meta">
+        <span id="hours-line">Tue–Thu 4–8 pm · Sat 9 am–1 pm</span><br>
+        14 Alder Street (side door, by the bike racks) · (555) 014-2680
+      </p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <h1>Borrow the tool. Fix the thing. Bring it back.</h1>
+      <p class="lede">Drills, ladders, saws and sewing machines, lent by the neighborhood for a few days at a time. Membership is free. You pay a small daily fee and a refundable deposit at the desk when you pick up.</p>
+      <div class="role-switch" role="group" aria-label="Who are you on this page?">
+        <button id="role-borrower" class="role on" type="button" aria-pressed="true">I'm borrowing</button>
+        <button id="role-desk" class="role" type="button" aria-pressed="false">I'm at the desk</button>
+      </div>
+    </section>
+
+    <section id="borrower-area">
+      <div class="two-col">
+        <div class="shelf">
+          <h2>Tool shelf</h2>
+          <div class="filters">
+            <input id="search-input" type="search" placeholder="Search tools, e.g. drill, ladder, sewing" aria-label="Search tools">
+            <select id="category-filter" aria-label="Category"></select>
+            <button id="search-btn" type="button">Search</button>
+          </div>
+          <p class="count" id="catalog-count"></p>
+          <p class="note" id="catalog-note" hidden></p>
+          <div id="catalog" class="cards"></div>
+        </div>
+
+        <aside class="hold-panel">
+          <h2>Your hold</h2>
+          <p id="basket-empty" class="muted">Nothing in your hold yet. Add a tool from the shelf.</p>
+          <div id="basket-lines"></div>
+          <dl class="totals">
+            <dt>Fees</dt><dd id="basket-fee">$0.00</dd>
+            <dt>Refundable deposits</dt><dd id="basket-deposit">$0.00</dd>
+            <dt>Total at pickup</dt><dd id="basket-total">$0.00</dd>
+          </dl>
+          <form id="hold-form" novalidate>
+            <label>Name
+              <input id="hold-name" maxlength="80" autocomplete="name" placeholder="First and last name">
+            </label>
+            <label>Email
+              <input id="hold-email" maxlength="120" autocomplete="email" placeholder="you@example.com">
+            </label>
+            <label>Pickup date
+              <select id="hold-pickup"></select>
+            </label>
+            <p id="hold-error" class="error" hidden></p>
+            <button id="hold-submit" class="primary" type="submit">Reserve for pickup</button>
+          </form>
+        </aside>
+      </div>
+
+      <section id="receipt" class="receipt" hidden>
+        <h2>Hold confirmed</h2>
+        <p class="code-line">Show this code at the desk: <strong id="receipt-code"></strong></p>
+        <p id="receipt-summary"></p>
+        <p class="muted">Bring photo ID. Pay the fees and deposit at the desk when you pick up. Nothing is charged online.</p>
+      </section>
+
+      <section class="lookup">
+        <h2>Check a hold</h2>
+        <div class="row">
+          <label>Hold code <input id="lookup-code" maxlength="12" placeholder="AS-4T9M"></label>
+          <label>Last name <input id="lookup-last" maxlength="60" placeholder="Okafor"></label>
+          <button id="lookup-btn" type="button">Look up</button>
+        </div>
+        <p id="lookup-error" class="error" hidden></p>
+        <div id="lookup-result" class="result"></div>
+      </section>
+    </section>
+
+    <section id="desk-area" hidden>
+      <h2>Desk</h2>
+      <p class="muted">Volunteers: find the hold by its code, then mark it picked up or returned. A return refunds the deposit minus $2.00 per tool per day late, in cash or to the card used.</p>
+      <div class="row">
+        <label>Hold code <input id="desk-code" maxlength="12" placeholder="AS-4T9M"></label>
+        <button id="desk-pickup-btn" type="button">Mark picked up</button>
+        <button id="desk-return-btn" class="primary" type="button">Mark returned</button>
+      </div>
+      <p id="desk-error" class="error" hidden></p>
+      <div id="desk-result" class="result"></div>
+    </section>
+
+    <section id="rules">
+      <h2>How lending works</h2>
+      <ul id="rules-list"></ul>
+    </section>
+
+    <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Ask Alder Street</h2>
+      <p>The assistant can search the tool shelf, quote a loan's fees and deposit, add tools to your hold, reserve it for pickup, and — at the desk — mark holds picked up or returned.</p>
+      <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below. You confirm anything that cannot be undone before it happens.</p>
+      <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <p>Alder Street Tool Library · a volunteer-run neighborhood lending library · 14 Alder Street · (555) 014-2680</p>
+      <p>Tools are repaired and checked between loans. If something breaks, bring it back anyway — we would rather fix it than lose it.</p>
+    </footer>
+  </main>
+
+  <script type="module" src="app.js"></script>
+  <script type="module" src="site.js"></script>
+</body>
+</html>

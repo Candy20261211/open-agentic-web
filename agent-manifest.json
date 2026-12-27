@@ -1,0 +1,86 @@
+{
+  "brand": "Alder Street Tool Library Assistant",
+  "networks": [
+    {
+      "name": "alder_tool_library",
+      "front_man": "alder_assistant",
+      "hocon": "./alder_tool_library.network.json",
+      "description": "Ask what tools are on the shelf, what a loan costs and when it is due, put tools in a hold, reserve it for pickup, and look up or close a hold at the desk.",
+      "tags": [
+        "agentified-website"
+      ],
+      "sample_queries": [
+        "Do you have a tile saw or a step ladder, and what does each cost a day?",
+        "What would it cost to borrow the 18V drill for 3 days starting tomorrow, including the deposit?",
+        "Put the sewing machine in my hold for 4 days, then quote the whole hold.",
+        "Reserve the 6 ft step ladder and the stud finder for pickup on the next open day. I'm Ana Silva, ana.silva@example.com.",
+        "Look up hold AS-4T9M under Okafor and tell me when it is due and what the refund would be today.",
+        "Mark hold AS-4T9M returned at the desk now.",
+        "Can you deliver a table saw to my house on Saturday?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "alder_tool_library",
+    "front_man": "alder_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#27553a"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "alder_tool_library",
+        "front_man": "alder_assistant",
+        "aliases": [
+          "alder_tool_library",
+          "alder_assistant"
+        ],
+        "url": "alder_tool_library"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_site_state",
+      "search_tools",
+      "quote_hold",
+      "look_up_hold",
+      "add_to_basket",
+      "remove_from_basket",
+      "confirm_hold",
+      "mark_picked_up",
+      "mark_returned"
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "alder_tool_library",
+      "front_man": "alder_assistant",
+      "aliases": [
+        "alder_tool_library",
+        "alder_assistant"
+      ],
+      "url": "alder_tool_library"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

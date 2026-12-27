@@ -1,0 +1,10 @@
+{
+  "networks": [
+    {
+      "name": "alder_tool_library"
+    }
+  ],
+  "actions": {
+    "version": 1
+  }
+}
