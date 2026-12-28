@@ -29,10 +29,10 @@ export class OpenRouterConnect {
   static ROUTER = "https://openrouter.ai/api/v1";
 
   /**
-   * The model a connected setup uses. It is free and makes tool calls, and its free
-   * provider does not train on prompts. The visitor can pick another one in the panel.
+   * The model a connected setup uses. It is free and makes tool calls. The visitor can
+   * pick another one in the panel.
    */
-  static MODEL = "google/gemma-4-31b-it:free";
+  static MODEL = "nvidia/nemotron-3.5-super-vl:free";
 
   /**
    * Every OpenRouter API key starts with this.
